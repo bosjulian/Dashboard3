@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 // ─── Zone definitions ────────────────────────────────────────────────────────
 const RUN_ZONES = [
@@ -181,8 +181,22 @@ function PaceChart({ runs }) {
 }
 
 export default function Dashboard() {
-  const [data, setData] = useState(initialData);
+  const [data, setData] = useState(() => {
+    try {
+      const saved = localStorage.getItem("dashboard_data");
+      return saved ? JSON.parse(saved) : initialData;
+    } catch {
+      return initialData;
+    }
+  });
   const [activeTab, setActiveTab] = useState("home");
+
+  // Auto-opslaan in localStorage bij elke wijziging
+  useEffect(() => {
+    try {
+      localStorage.setItem("dashboard_data", JSON.stringify(data));
+    } catch {}
+  }, [data]);
   const [newTask, setNewTask] = useState("");
   const [logInput, setLogInput] = useState(data.today);
   const [activeMacro, setActiveMacro] = useState("calories");
